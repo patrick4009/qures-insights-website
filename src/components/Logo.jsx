@@ -1,11 +1,11 @@
 export default function Logo({ size = 'md' }) {
-  const scale = size === 'sm' ? 0.8 : 1
+  const scale = size === 'sm' ? 0.82 : 1
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 * scale + 'px' }}>
       <div style={{
-        width: 36 * scale, height: 36 * scale,
-        background: '#0A0A0A',
+        width: 34 * scale, height: 34 * scale,
+        background: '#fff',
         borderRadius: 8 * scale,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         flexShrink: 0,
@@ -14,7 +14,7 @@ export default function Logo({ size = 'md' }) {
           fontFamily: "'Space Grotesk', sans-serif",
           fontWeight: 700,
           fontSize: 13 * scale,
-          color: '#fff',
+          color: '#000',
           letterSpacing: '-0.02em',
           lineHeight: 1,
         }}>Qu</span>
@@ -24,7 +24,7 @@ export default function Logo({ size = 'md' }) {
           fontFamily: "'Space Grotesk', sans-serif",
           fontWeight: 700,
           fontSize: 15 * scale,
-          color: '#0A0A0A',
+          color: '#fff',
           letterSpacing: '0.02em',
           lineHeight: 1.1,
         }}>QURES</span>
@@ -32,7 +32,7 @@ export default function Logo({ size = 'md' }) {
           fontFamily: "'IBM Plex Mono', monospace",
           fontWeight: 400,
           fontSize: 9 * scale,
-          color: '#8A8A86',
+          color: 'rgba(255,255,255,0.35)',
           letterSpacing: '0.12em',
           textTransform: 'uppercase',
           lineHeight: 1.4,

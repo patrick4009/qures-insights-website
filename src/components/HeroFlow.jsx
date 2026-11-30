@@ -56,11 +56,7 @@ function getPrevStep(currentStep, answers) {
   return currentStep - 1
 }
 
-function getProgressPct(step, answers) {
-  if (step === 3) {
-    const t = QUESTION_TYPES.find(t => t.id === answers.questionType)
-    if (t?.skip) return Math.round(((step + 1) / TOTAL_STEPS) * 100)
-  }
+function getProgressPct(step) {
   return Math.round(((step + 1) / TOTAL_STEPS) * 100)
 }
 
@@ -84,12 +80,11 @@ export default function HeroFlow() {
   const contentRef = useRef(null)
 
   function transition(nextStep, direction = 'forward') {
-    const exitClass = direction === 'forward' ? 'step-exit-left' : 'step-exit-right'
     const enterClass = direction === 'forward' ? 'step-enter' : 'step-enter-back'
 
     if (contentRef.current) {
       contentRef.current.style.opacity = '0'
-      contentRef.current.style.transform = direction === 'forward' ? 'translateX(-18px)' : 'translateX(18px)'
+      contentRef.current.style.transform = direction === 'forward' ? 'translateX(-16px)' : 'translateX(16px)'
     }
     setTimeout(() => {
       setStep(nextStep)
@@ -153,7 +148,7 @@ export default function HeroFlow() {
 
   const selectedType = QUESTION_TYPES.find(t => t.id === answers.questionType)
   const canContinue = validate(step, answers)
-  const progress = submitted ? 100 : getProgressPct(step, answers)
+  const progress = submitted ? 100 : getProgressPct(step)
 
   function renderStep() {
     if (submitted) {
@@ -180,37 +175,33 @@ export default function HeroFlow() {
     switch (step) {
       case 0:
         return (
-          <div>
-            <div className="pill-group">
-              {AGE_GROUPS.map(age => (
-                <button
-                  key={age}
-                  className={`pill ${answers.ages.includes(age) ? 'active' : ''}`}
-                  onClick={() => toggleAge(age)}
-                  type="button"
-                >
-                  {age}
-                </button>
-              ))}
-            </div>
+          <div className="pill-group">
+            {AGE_GROUPS.map(age => (
+              <button
+                key={age}
+                className={`pill ${answers.ages.includes(age) ? 'active' : ''}`}
+                onClick={() => toggleAge(age)}
+                type="button"
+              >
+                {age}
+              </button>
+            ))}
           </div>
         )
 
       case 1:
         return (
-          <div>
-            <div className="pill-group" style={{ marginBottom: 16 }}>
-              {LOCATIONS.map(loc => (
-                <button
-                  key={loc}
-                  className={`pill ${answers.location === loc ? 'active' : ''}`}
-                  onClick={() => setAnswers(a => ({ ...a, location: loc }))}
-                  type="button"
-                >
-                  {loc}
-                </button>
-              ))}
-            </div>
+          <div className="pill-group">
+            {LOCATIONS.map(loc => (
+              <button
+                key={loc}
+                className={`pill ${answers.location === loc ? 'active' : ''}`}
+                onClick={() => setAnswers(a => ({ ...a, location: loc }))}
+                type="button"
+              >
+                {loc}
+              </button>
+            ))}
           </div>
         )
 
@@ -219,13 +210,13 @@ export default function HeroFlow() {
           <div>
             <textarea
               className="textarea"
-              style={{ minHeight: 112, fontSize: 16 }}
+              style={{ minHeight: 108, fontSize: 15 }}
               placeholder="e.g. Which of these brands do you associate with quality?"
               value={answers.question}
               onChange={e => setAnswers(a => ({ ...a, question: e.target.value }))}
               maxLength={280}
             />
-            <div style={{ fontSize: 12, color: 'var(--faint)', textAlign: 'right', marginTop: 6, fontFamily: 'var(--mono)' }}>
+            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.25)', textAlign: 'right', marginTop: 6, fontFamily: "'IBM Plex Mono', monospace" }}>
               {answers.question.length}/280
             </div>
           </div>
@@ -253,22 +244,20 @@ export default function HeroFlow() {
 
         if (selectedType.needsScale) {
           return (
-            <div>
-              <div className="scale-group">
-                {['1 – 5', '1 – 7', '1 – 10'].map(s => (
-                  <button
-                    key={s}
-                    className={`scale-option ${answers.scale === s ? 'active' : ''}`}
-                    onClick={() => setAnswers(a => ({ ...a, scale: s }))}
-                    type="button"
-                  >
-                    <span className="scale-label">{s}</span>
-                    <span className="scale-desc">
-                      {s === '1 – 5' ? 'Simple & fast' : s === '1 – 7' ? 'Balanced' : 'High precision'}
-                    </span>
-                  </button>
-                ))}
-              </div>
+            <div className="scale-group">
+              {['1 – 5', '1 – 7', '1 – 10'].map(s => (
+                <button
+                  key={s}
+                  className={`scale-option ${answers.scale === s ? 'active' : ''}`}
+                  onClick={() => setAnswers(a => ({ ...a, scale: s }))}
+                  type="button"
+                >
+                  <span className="scale-label">{s}</span>
+                  <span className="scale-desc">
+                    {s === '1 – 5' ? 'Simple & fast' : s === '1 – 7' ? 'Balanced' : 'High precision'}
+                  </span>
+                </button>
+              ))}
             </div>
           )
         }
@@ -278,21 +267,15 @@ export default function HeroFlow() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div className="field">
                 <label>Low end label</label>
-                <input
-                  className="input"
-                  value={answers.likertLow}
+                <input className="input" value={answers.likertLow}
                   onChange={e => setAnswers(a => ({ ...a, likertLow: e.target.value }))}
-                  placeholder="e.g. Strongly disagree"
-                />
+                  placeholder="e.g. Strongly disagree" />
               </div>
               <div className="field">
                 <label>High end label</label>
-                <input
-                  className="input"
-                  value={answers.likertHigh}
+                <input className="input" value={answers.likertHigh}
                   onChange={e => setAnswers(a => ({ ...a, likertHigh: e.target.value }))}
-                  placeholder="e.g. Strongly agree"
-                />
+                  placeholder="e.g. Strongly agree" />
               </div>
             </div>
           )
@@ -316,9 +299,7 @@ export default function HeroFlow() {
               ))}
             </div>
             {answers.options.length < 6 && (
-              <button className="add-option-btn" onClick={addOption} type="button">
-                + Add option
-              </button>
+              <button className="add-option-btn" onClick={addOption} type="button">+ Add option</button>
             )}
           </div>
         )
@@ -328,25 +309,18 @@ export default function HeroFlow() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="field">
               <label>Work email</label>
-              <input
-                className="input"
-                type="email"
-                placeholder="you@company.com"
+              <input className="input" type="email" placeholder="you@company.com"
                 value={answers.email}
-                onChange={e => setAnswers(a => ({ ...a, email: e.target.value }))}
-              />
+                onChange={e => setAnswers(a => ({ ...a, email: e.target.value }))} />
             </div>
             <div className="field">
               <label>Company / brand</label>
-              <input
-                className="input"
-                placeholder="Acme Inc."
+              <input className="input" placeholder="Acme Inc."
                 value={answers.company}
-                onChange={e => setAnswers(a => ({ ...a, company: e.target.value }))}
-              />
+                onChange={e => setAnswers(a => ({ ...a, company: e.target.value }))} />
             </div>
-            <p style={{ fontSize: 12, color: 'var(--faint)', lineHeight: 1.5 }}>
-              We'll send a sample report to your inbox. No spam, no sales calls — just data.
+            <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.25)', lineHeight: 1.5, fontFamily: "'IBM Plex Mono', monospace" }}>
+              We'll send a sample report to your inbox. No spam, no sales calls.
             </p>
           </div>
         )
@@ -356,8 +330,6 @@ export default function HeroFlow() {
   }
 
   const stepLabels = ['Age', 'Location', 'Question', 'Format', 'Options', 'Details']
-  const currentLabel = submitted ? 'Done' : stepLabels[step]
-
   const stepTitles = [
     'Who do you want to hear from?',
     'Where are they based?',
@@ -377,7 +349,9 @@ export default function HeroFlow() {
 
   return (
     <section className="hero" id="hero">
-      <div className="hero-eyebrow">Try it free — no account needed</div>
+      <div className="hero-top">
+        <span className="eyebrow">Try it free — no account needed</span>
+      </div>
 
       <div className="wizard-wrap">
         <div className="wizard-card">
@@ -389,7 +363,7 @@ export default function HeroFlow() {
             {!submitted && (
               <div className="wizard-header">
                 <span className="wizard-step-label">
-                  Step {step + 1} of {TOTAL_STEPS} — {currentLabel}
+                  Step {step + 1} of {TOTAL_STEPS} — {stepLabels[step]}
                 </span>
                 <h2 className="wizard-title">{stepTitles[step]}</h2>
                 <p className="wizard-desc">{stepDescs[step]}</p>
@@ -419,7 +393,7 @@ export default function HeroFlow() {
                   className="btn btn-primary btn-sm"
                   onClick={goNext}
                   disabled={!canContinue}
-                  style={{ opacity: canContinue ? 1 : 0.35 }}
+                  style={{ opacity: canContinue ? 1 : 0.3 }}
                   type="button"
                 >
                   {step === TOTAL_STEPS - 1 ? 'Send my brief →' : 'Continue →'}
@@ -430,15 +404,23 @@ export default function HeroFlow() {
         </div>
       </div>
 
-      <h1 className="display hero-headline">
-        Real answers.<br />Real people.<br />Right now.
-      </h1>
-      <p className="hero-sub">
-        Fast, incentivised consumer research for brands that can't wait on traditional panels.
-      </p>
-      <div className="hero-ctas">
-        <a href="#contact" className="btn btn-primary">Request a demo</a>
-        <a href="#how" className="btn btn-secondary">See how it works ↓</a>
+      <div className="hero-spacer" />
+
+      <div className="hero-bottom">
+        <div>
+          <h1 className="display">
+            Real answers.<br />Real people.<br />Right now.
+          </h1>
+        </div>
+        <div>
+          <p className="hero-sub">
+            Fast, incentivised consumer research for brands that can't wait on traditional panels.
+          </p>
+          <div className="hero-ctas">
+            <a href="#contact" className="btn btn-primary">Request a demo</a>
+            <a href="#how" className="btn btn-secondary">See how it works ↓</a>
+          </div>
+        </div>
       </div>
     </section>
   )

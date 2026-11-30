@@ -13,7 +13,7 @@ export default function SocialProof() {
       <div className="container">
         <div className="stats-header">
           <span className="eyebrow">By the numbers</span>
-          <h2 className="h2">Research that moves<br />at business speed.</h2>
+          <h2 className="h2" style={{ color: '#fff' }}>Research that moves<br />at business speed.</h2>
         </div>
         <div className="stats-grid-new">
           {stats.map(s => (

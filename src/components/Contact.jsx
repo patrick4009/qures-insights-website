@@ -42,8 +42,8 @@ export default function Contact() {
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </div>
-              <p style={{ fontWeight: 700, fontSize: 22, letterSpacing: '-0.01em' }}>Message received.</p>
-              <p style={{ color: 'var(--faint)', fontSize: 16 }}>We'll be in touch shortly.</p>
+              <p style={{ fontWeight: 700, fontSize: 20, letterSpacing: '-0.01em', color: '#fff' }}>Message received.</p>
+              <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 15 }}>We'll be in touch shortly.</p>
             </div>
           ) : (
             <form className="contact-form" onSubmit={handleSubmit}>
@@ -66,7 +66,7 @@ export default function Contact() {
                 <textarea id="cf-message" className="textarea" placeholder="Tell us about your research goals — the audience, the questions, the timeline." rows={4} value={form.message} onChange={set('message')} />
               </div>
               {status === 'error' && (
-                <p style={{ color: '#c0392b', fontSize: 13 }}>Something went wrong — please try again.</p>
+                <p style={{ color: '#ff6b6b', fontSize: 13 }}>Something went wrong — please try again.</p>
               )}
               <button type="submit" className="btn btn-primary" disabled={status === 'sending'} style={{ opacity: status === 'sending' ? 0.6 : 1 }}>
                 {status === 'sending' ? 'Sending…' : 'Send message →'}
