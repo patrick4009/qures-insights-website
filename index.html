@@ -39,12 +39,6 @@
   .nav-bar .logo{ color:#fff; }
   .nav-center{ font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:rgba(255,255,255,.8); transition:opacity .3s; }
   .nav-bar .burger span{ background:#fff; }
-  .nav-right{ display:flex; align-items:center; gap:10px; }
-  .nav-app{ display:none; font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:#fff; white-space:nowrap; text-decoration:none; border-bottom:1px solid rgba(255,255,255,.45); padding-bottom:1px; }
-  .app-corner{ position:fixed; top:16px; right:24px; z-index:40; height:57px; box-sizing:border-box; display:flex; align-items:center; padding:0 18px; border-radius:10px; background:var(--surface); border:1.5px solid var(--border); box-shadow:0 6px 24px rgba(20,20,20,.06); color:var(--ink); font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; text-decoration:none; transition:background .2s, color .2s; }
-  .app-corner:hover{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
-  @media(max-width:860px){ .app-corner{ display:none; } .nav-app{ display:inline; } }
-  @media(max-width:420px){ .nav-center{ display:none; } }
   .nav-items{ max-height:0; overflow:hidden; background:var(--surface); transition:max-height .45s cubic-bezier(.2,1,.36,1); }
   .burger{ width:34px; height:34px; display:flex; flex-direction:column; gap:4px; align-items:center; justify-content:center; cursor:pointer; background:none; border:none; }
   .burger span{ width:17px; height:2px; background:var(--ink); transition:transform .35s, opacity .25s; }
@@ -203,11 +197,14 @@
   .cov-note{ font-family:var(--mono); font-size:12px; line-height:1.6; color:var(--mute); margin-top:16px; }
   @media(max-width:760px){ .cov-grid{ grid-template-columns:1fr; } }
 
-  .contact-fab{ position:fixed; right:20px; bottom:60px; z-index:45; display:inline-flex; align-items:center; gap:8px; height:46px; padding:0 18px; border-radius:99px; background:var(--ink); color:var(--surface); font-family:var(--mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; box-shadow:0 8px 26px rgba(20,20,20,.22); transition:transform .2s; }
+  .contact-fab{ position:fixed; left:20px; bottom:60px; z-index:45; display:inline-flex; align-items:center; gap:8px; height:46px; padding:0 18px; border-radius:99px; background:var(--ink); color:var(--surface); font-family:var(--mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; box-shadow:0 8px 26px rgba(20,20,20,.22); transition:transform .2s; }
   .contact-fab:hover{ transform:translateY(-2px); }
+  .app-fab{ position:fixed; right:20px; bottom:60px; z-index:45; display:inline-flex; align-items:center; height:46px; padding:0 18px; border-radius:99px; background:var(--ink); color:var(--surface); font-family:var(--mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; text-decoration:none; box-shadow:0 8px 26px rgba(20,20,20,.22); transition:transform .2s; }
+  .app-fab:hover{ transform:translateY(-2px); }
+  @media(max-width:560px){ .app-fab{ right:14px; bottom:54px; height:42px; padding:0 14px; font-size:11px; } }
   .contact-fab .d{ width:7px; height:7px; border-radius:50%; background:var(--copper); animation:pulse 1.6s infinite; }
   .btn.dark:hover{ background:var(--copper); }
-  @media(max-width:560px){ .contact-fab{ right:14px; bottom:54px; height:42px; padding:0 14px; font-size:11px; } }
+  @media(max-width:560px){ .contact-fab{ left:14px; bottom:54px; height:42px; padding:0 14px; font-size:11px; } }
 </style>
 </head>
 <body>
@@ -217,7 +214,7 @@
       <div class="nav-bar">
         <a href="index.html" class="logo">QuRes<span class="dot"></span></a>
         <span class="nav-center" id="navMsg">For business</span>
-        <div class="nav-right"><a class="nav-app" href="https://qures.app" target="_blank" rel="noopener">Get the app ↗</a><button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button></div>
+        <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
       </div>
       <nav class="nav-items">
         <a class="nav-link" href="pages/how-it-works.html"><span class="idx">01</span><span class="t">How it works</span><span class="arrow">↗</span></a>
@@ -228,7 +225,6 @@
       </nav>
     </div>
   </header>
-  <a class="app-corner" href="https://qures.app" target="_blank" rel="noopener">Get the app ↗</a>
   <div class="nav-blur" id="navBlur"></div>
 
   <main class="container">
@@ -350,6 +346,7 @@
     </section>
 
     <a class="contact-fab" href="pages/contact.html"><span class="d"></span>Contact us</a>
+    <a class="app-fab" href="https://qures.app" target="_blank" rel="noopener">Get the app ↗</a>
   </main>
 
   <div class="statusbar">
