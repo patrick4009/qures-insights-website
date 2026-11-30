@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>QuRes for Business — Ask the world a question</title>
+<title>QuRes for business - Ask the world questions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -39,6 +39,12 @@
   .nav-bar .logo{ color:#fff; }
   .nav-center{ font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:rgba(255,255,255,.8); transition:opacity .3s; }
   .nav-bar .burger span{ background:#fff; }
+  .nav-right{ display:flex; align-items:center; gap:10px; }
+  .nav-app{ display:none; font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:#fff; white-space:nowrap; text-decoration:none; border-bottom:1px solid rgba(255,255,255,.45); padding-bottom:1px; }
+  .app-corner{ position:fixed; top:16px; right:24px; z-index:40; height:57px; box-sizing:border-box; display:flex; align-items:center; padding:0 18px; border-radius:10px; background:var(--surface); border:1.5px solid var(--border); box-shadow:0 6px 24px rgba(20,20,20,.06); color:var(--ink); font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; text-decoration:none; transition:background .2s, color .2s; }
+  .app-corner:hover{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  @media(max-width:860px){ .app-corner{ display:none; } .nav-app{ display:inline; } }
+  @media(max-width:420px){ .nav-center{ display:none; } }
   .nav-items{ max-height:0; overflow:hidden; background:var(--surface); transition:max-height .45s cubic-bezier(.2,1,.36,1); }
   .burger{ width:34px; height:34px; display:flex; flex-direction:column; gap:4px; align-items:center; justify-content:center; cursor:pointer; background:none; border:none; }
   .burger span{ width:17px; height:2px; background:var(--ink); transition:transform .35s, opacity .25s; }
@@ -114,6 +120,8 @@
   .b-success .tick{ width:54px; height:54px; border-radius:50%; background:var(--ink); color:var(--surface); display:flex; align-items:center; justify-content:center; margin-bottom:16px; font-size:23px; }
   .b-success h4{ font-family:var(--display); font-weight:700; font-size:24px; letter-spacing:-.02em; }
   .b-success p{ color:var(--mute); font-family:var(--mono); font-size:12px; line-height:1.55; max-width:400px; margin:10px auto 0; }
+  .b-success-actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:18px; }
+  .b-success-actions a{ text-decoration:none; }
   .recap{ display:inline-flex; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:16px; }
   .recap span{ font-family:var(--mono); font-size:10.5px; background:var(--surface-2); border:1px solid var(--border); padding:5px 10px; border-radius:99px; }
 
@@ -209,7 +217,7 @@
       <div class="nav-bar">
         <a href="index.html" class="logo">QuRes<span class="dot"></span></a>
         <span class="nav-center" id="navMsg">For business</span>
-        <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+        <div class="nav-right"><a class="nav-app" href="https://qures.app" target="_blank" rel="noopener">Get the app ↗</a><button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button></div>
       </div>
       <nav class="nav-items">
         <a class="nav-link" href="pages/how-it-works.html"><span class="idx">01</span><span class="t">How it works</span><span class="arrow">↗</span></a>
@@ -220,6 +228,7 @@
       </nav>
     </div>
   </header>
+  <a class="app-corner" href="https://qures.app" target="_blank" rel="noopener">Get the app ↗</a>
   <div class="nav-blur" id="navBlur"></div>
 
   <main class="container">
@@ -484,7 +493,10 @@
         <h4>You're on the list${state.firstName?`, ${state.firstName}`:''}.</h4>
         <p>Thanks, we've logged your question. We'll send a sample report on it to <b style="color:var(--ink)">${state.email}</b> once it's run with a matching audience.</p>
         <div class="recap"><span>${t?t.name:''}</span><span>${state.ages.join(' · ')}</span><span>${loc}</span></div>
-        <button class="btn ghost" id="readMore" style="margin-top:18px">Read more ↓</button>
+        <div class="b-success-actions">
+          <button class="btn ghost" id="readMore">Read more ↓</button>
+          <button class="btn dark" type="button" data-cal-link="qures-insights-88hiba/30min" data-cal-config='{"layout":"month_view","theme":"light"}'>Contact us for details</button>
+        </div>
       </div></div>`;
       requestAnimationFrame(()=>{ const f=document.getElementById('bFade'); f.classList.add('out'); requestAnimationFrame(()=>f.classList.remove('out')); });
       document.getElementById('readMore').onclick=()=>document.getElementById('compare').scrollIntoView({behavior:'smooth'});
@@ -531,6 +543,39 @@ function kick(){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIn
     PINS.forEach(function(p){ pins+='<g><circle cx="'+p[1]+'" cy="'+p[2]+'" r="1.5" fill="#B06A35"/><circle cx="'+p[1]+'" cy="'+p[2]+'" r="3" fill="none" stroke="#B06A35" stroke-width="0.4" opacity="0.5"/></g>'; });
     el.innerHTML='<svg viewBox="0 0 100 55" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%">'+dots+pins+'</svg>';
   }
+</script>
+<script>
+  // Cal.com's official click-triggered booking popup keeps visitors on this page.
+  (function (C, A, L) {
+    let p = function (a, ar) { a.q.push(ar); };
+    let d = C.document;
+    C.Cal = C.Cal || function () {
+      let cal = C.Cal;
+      let ar = arguments;
+      if (!cal.loaded) {
+        cal.ns = {};
+        cal.q = cal.q || [];
+        let script = d.createElement('script');
+        script.src = A;
+        d.head.appendChild(script);
+        cal.loaded = true;
+      }
+      if (ar[0] === L) {
+        const api = function () { p(api, arguments); };
+        const namespace = ar[1];
+        api.q = api.q || [];
+        if (typeof namespace === 'string') {
+          cal.ns[namespace] = cal.ns[namespace] || api;
+          p(cal.ns[namespace], ar);
+          p(cal, ['initNamespace', namespace]);
+        } else p(cal, ar);
+        return;
+      }
+      p(cal, ar);
+    };
+  })(window, 'https://app.cal.com/embed/embed.js', 'init');
+  Cal('init', { origin: 'https://cal.com' });
+  Cal('ui', { theme: 'light', layout: 'month_view' });
 </script>
 </body>
 </html>
