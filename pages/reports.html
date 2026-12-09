@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Order a report — QuRes for Business</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="site.css" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+  .rs-hero{ padding-top:140px; padding-bottom:26px; }
+  .rs-hero h1{ font-family:var(--display); font-weight:700; letter-spacing:-.03em; line-height:1; font-size:clamp(34px,5.6vw,72px); }
+  .rs-hero p{ font-family:var(--mono); font-size:13.5px; line-height:1.6; color:var(--mute); max-width:560px; margin-top:20px; }
+  .panel{ background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:clamp(20px,3vw,30px); }
+  .gate{ max-width:460px; }
+  .fld{ margin-bottom:14px; }
+  .fld label{ display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); margin-bottom:7px; }
+  .fld input{ width:100%; box-sizing:border-box; padding:12px 13px; border-radius:11px; border:1.5px solid var(--border); background:var(--surface-2); font-family:var(--display); font-weight:500; font-size:14.5px; color:var(--ink); outline:none; }
+  .fld input:focus{ border-color:var(--ink); background:var(--surface); }
+  .fld input.code{ font-family:var(--mono); letter-spacing:.12em; text-transform:uppercase; }
+  .grid2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .err{ font-family:var(--mono); font-size:12px; color:#9B2C2C; margin-top:10px; line-height:1.5; min-height:1em; }
+  .note{ font-family:var(--mono); font-size:11.5px; color:var(--faint); line-height:1.55; margin-top:12px; }
+  .tools{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+  .tools input{ flex:1 1 260px; padding:12px 14px; border-radius:99px; border:1.5px solid var(--border); background:var(--surface); font-family:var(--mono); font-size:13px; outline:none; }
+  .tools input:focus{ border-color:var(--ink); }
+  .pill{ font-family:var(--mono); font-size:11.5px; padding:8px 13px; border-radius:99px; border:1px solid var(--border); background:var(--surface); cursor:pointer; color:var(--ink); }
+  .pill.on{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  .topics{ display:flex; gap:7px; flex-wrap:wrap; margin:10px 0 18px; }
+  .qrow{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center; padding:18px 0; border-top:1px solid var(--line); }
+  .qrow:last-child{ border-bottom:1px solid var(--line); }
+  .qrow .t{ font-family:var(--display); font-weight:600; font-size:clamp(16px,1.6vw,19px); letter-spacing:-.015em; line-height:1.3; }
+  .qrow .d{ font-family:var(--mono); font-size:11.5px; color:var(--mute); margin-top:6px; line-height:1.5; }
+  .add{ font-family:var(--mono); font-size:11.5px; letter-spacing:.05em; text-transform:uppercase; height:38px; padding:0 16px; border-radius:99px; border:1px solid var(--border); background:var(--surface); cursor:pointer; white-space:nowrap; }
+  .add:hover{ border-color:var(--ink); }
+  .add.in{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  .more{ display:block; margin:22px auto 0; }
+  .cartbar{ position:fixed; left:50%; transform:translateX(-50%); bottom:58px; z-index:35; width:min(720px,calc(100vw - 28px)); background:var(--ink); color:var(--surface); border-radius:16px; padding:12px 12px 12px 20px; display:flex; gap:14px; align-items:center; box-shadow:0 14px 40px rgba(10,10,10,.28); }
+  .cartbar .k{ font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.6); }
+  .cartbar .v{ font-family:var(--display); font-weight:600; font-size:17px; letter-spacing:-.01em; margin-top:2px; }
+  .cartbar .go{ margin-left:auto; height:46px; padding:0 20px; border-radius:99px; border:none; background:var(--surface); color:var(--ink); font-family:var(--mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; cursor:pointer; white-space:nowrap; }
+  .cartbar .go:hover{ background:var(--copper); color:var(--surface); }
+  .bands{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); margin:0 0 30px; align-items:start; }
+  .band{ border:1px solid var(--border); border-radius:14px; padding:14px 16px; background:var(--surface); }
+  .band.on{ border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .band .k{ font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
+  .band .p{ font-family:var(--display); font-weight:700; font-size:24px; letter-spacing:-.02em; margin-top:6px; }
+  .checkout{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:clamp(20px,4vw,48px); align-items:start; }
+  .sum li{ font-family:var(--display); font-weight:500; font-size:15px; line-height:1.4; padding:10px 0; border-top:1px solid var(--line); list-style:none; display:flex; gap:12px; justify-content:space-between; }
+  .sum li button{ font-family:var(--mono); font-size:11px; color:var(--faint); background:none; border:none; cursor:pointer; white-space:nowrap; }
+  .tot{ margin-top:14px; border-top:1px solid var(--ink); padding-top:14px; font-family:var(--mono); font-size:13px; line-height:1.9; }
+  .tot div{ display:flex; justify-content:space-between; }
+  .tot b{ font-family:var(--display); font-size:17px; }
+  .done{ text-align:center; padding:44px 24px; max-width:560px; margin:0 auto; }
+  .done .tick{ width:60px; height:60px; border-radius:50%; background:var(--ink); color:var(--surface); display:flex; align-items:center; justify-content:center; font-size:26px; margin:0 auto 18px; }
+  .done h3{ font-family:var(--display); font-weight:700; font-size:26px; letter-spacing:-.02em; }
+  .done p{ font-family:var(--mono); font-size:13px; color:var(--mute); margin-top:12px; line-height:1.65; }
+  .hidden{ display:none !important; }
+  main{ padding-bottom:190px; }
+  @media(max-width:860px){ .checkout{ grid-template-columns:1fr; } }
+  @media(max-width:560px){ .bands{ grid-template-columns:1fr; } .grid2{ grid-template-columns:1fr; } .qrow{ grid-template-columns:1fr; } .add{ justify-self:start; } .cartbar{ bottom:54px; } }
+</style>
+</head>
+<body>
+  <header id="header">
+    <div class="nav-pill">
+      <div class="nav-bar"><a href="../index.html" class="logo">QuRes<span class="dot"></span></a><span class="nav-center">Reports</span>
+        <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button></div>
+      <nav class="nav-items">
+        <a class="nav-link" href="how-it-works.html"><span class="idx">01</span><span class="t">How it works</span><span class="arrow">↗</span></a>
+        <a class="nav-link" href="pricing.html"><span class="idx">02</span><span class="t">Pricing</span><span class="arrow">↗</span></a>
+        <a class="nav-link" href="about.html"><span class="idx">03</span><span class="t">About</span><span class="arrow">↗</span></a>
+        <a class="nav-link" href="contact.html"><span class="idx">04</span><span class="t">Contact</span><span class="arrow">↗</span></a>
+        <div class="nav-cta"><a href="../index.html">Back to home</a></div>
+      </nav>
+    </div>
+  </header>
+  <div class="nav-blur" id="navBlur"></div>
+
+  <main class="container">
+    <!-- 1. Access code -->
+    <section id="vGate">
+      <div class="rs-hero">
+        <span class="label">[ Reports ]</span>
+        <h1 style="margin-top:18px">What UK consumers<br>already told us.</h1>
+        <p>Pick the questions you care about and we'll turn the answers into a report for you. Enter the access code we sent you to see what's available.</p>
+      </div>
+      <div class="panel gate">
+        <div class="fld"><label for="code">Access code</label><input id="code" class="code" placeholder="QR-XXXXXXXX" autocomplete="off" spellcheck="false"></div>
+        <button class="btn dark" id="codeGo" style="width:100%; justify-content:center">See questions →</button>
+        <div class="err" id="codeErr"></div>
+        <p class="note">No code? <a href="contact.html" style="color:var(--ink); text-decoration:underline">Get in touch</a> and we'll send you one.</p>
+      </div>
+    </section>
+
+    <!-- 2. Shop -->
+    <section id="vShop" class="hidden">
+      <div class="rs-hero" style="padding-bottom:20px">
+        <span class="label">[ Choose your questions ]</span>
+        <h1 style="margin-top:18px">Build your report.</h1>
+        <p>Add the questions you want. You pay one flat price for the report, depending on how many you choose.</p>
+      </div>
+      <div class="bands" id="bands"></div>
+      <div class="tools"><input id="search" placeholder="Search questions" autocomplete="off"></div>
+      <div class="topics" id="topics"></div>
+      <div id="list"></div>
+      <button class="btn ghost more hidden" id="more">Show more</button>
+    </section>
+
+    <!-- 3. Details -->
+    <section id="vDetails" class="hidden">
+      <div class="rs-hero" style="padding-bottom:24px">
+        <span class="label">[ Your details ]</span>
+        <h1 style="margin-top:18px">Almost there.</h1>
+      </div>
+      <div class="checkout">
+        <div class="panel">
+          <div class="grid2">
+            <div class="fld"><label for="fn">First name</label><input id="fn" placeholder="Alex" autocomplete="given-name"></div>
+            <div class="fld"><label for="ln">Last name</label><input id="ln" placeholder="Morgan" autocomplete="family-name"></div>
+          </div>
+          <div class="fld"><label for="email">Work email</label><input id="email" type="email" placeholder="you@company.com" autocomplete="email"></div>
+          <div class="fld"><label for="company">Company you work for or represent</label><input id="company" placeholder="Company name" autocomplete="organization"></div>
+          <button class="btn dark" id="pay" style="width:100%; justify-content:center; margin-top:6px" disabled>Pay deposit →</button>
+          <div class="err" id="payErr"></div>
+          <p class="note">You'll pay a 20% deposit securely with Stripe. We save your card and charge the balance when your report is delivered. If we can't deliver it, the deposit is refunded in full.</p>
+        </div>
+        <div>
+          <span class="label">Your report</span>
+          <ul class="sum" id="sum" style="margin-top:12px"></ul>
+          <div class="tot" id="tot"></div>
+          <button class="btn ghost" id="back" style="margin-top:20px">← Add or remove questions</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Result -->
+    <section id="vDone" class="hidden">
+      <div class="done" style="padding-top:150px">
+        <div class="tick">✓</div>
+        <h3>Deposit received. Thank you.</h3>
+        <p>Your order is confirmed and a receipt is on its way to your inbox. We'll email you when your report is ready. The balance is charged to the same card then, and your download link follows straight away.</p>
+        <a class="btn ghost" href="../index.html" style="margin-top:26px">Back to home</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="cartbar hidden" id="cartbar">
+    <div><div class="k" id="cartK">Your report</div><div class="v" id="cartV"></div></div>
+    <button class="go" id="cartGo">Continue →</button>
+  </div>
+
+  <div class="statusbar"><div class="inner"><div class="line"></div>
+    <a class="s c10" href="#">Instagram</a><a class="s c11" href="#">LinkedIn</a>
+    <div class="lang"><a href="#" class="on">EN</a></div></div></div>
+
+  <script src="site.js"></script>
+  <script>
+  (function(){
+    var sb = supabase.createClient('https://oadcdwkwzllvgjpuqvtm.supabase.co', 'sb_publishable_BM7CqjG_I1uwc6Ooe7AwSw_qhN7W83g');
+    var FN = 'https://oadcdwkwzllvgjpuqvtm.supabase.co/functions/v1/report-shop';
+    var TYPES = { multiple_choice:'Multiple choice', yes_no:'Yes / No', rating:'0–10 scale', likert:'Agree → Disagree', dropdown:'Dropdown', ranking:'Ranking', brand_comparison:'Brand comparison', product_preference:'Product preference', short_text:'Short text', open_text:'Open feedback' };
+    var AGES = ['16–17','18–24','25–34','35–44','45–54','55–64','65+'];
+    var BANDS = [{k:'1 question', min:1, max:1, p:14900}, {k:'2–5 questions', min:2, max:5, p:44900}, {k:'6–10 questions', min:6, max:10, p:79900}];
+    var PAGE = 40;
+    var S = { code:'', qs:[], cart:[], q:'', topic:'', shown:PAGE };
+    try { var saved = JSON.parse(sessionStorage.getItem('qrShop') || '{}'); S.code = saved.code || ''; S.cart = saved.cart || []; } catch(e) {}
+    function save(){ sessionStorage.setItem('qrShop', JSON.stringify({ code:S.code, cart:S.cart })); }
+    var $ = function(id){ return document.getElementById(id); };
+    function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function gbp(p){ return '£' + (p/100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }); }
+    function price(n){ for (var i=0;i<BANDS.length;i++) if (n>=BANDS[i].min && n<=BANDS[i].max) return BANDS[i].p; return null; }
+    function show(v){ ['vGate','vShop','vDetails','vDone'].forEach(function(id){ $(id).classList.toggle('hidden', id!==v); }); window.scrollTo(0,0); cartbar(); }
+    function ago(iso){ var d = Math.floor((Date.now() - new Date(iso)) / 86400000); return d<=0 ? 'Updated today' : d===1 ? 'Updated yesterday' : d<31 ? 'Updated ' + d + ' days ago' : 'Updated ' + new Date(iso).toLocaleDateString('en-GB', { month:'short', year:'numeric' }); }
+    function ageText(ages){
+      var idx = (ages||[]).map(function(a){ return AGES.indexOf(a); }).filter(function(i){ return i>=0; }).sort(function(a,b){ return a-b; });
+      if (!idx.length) return null;
+      var lo = AGES[idx[0]].split('–')[0].replace('+',''), hiA = AGES[idx[idx.length-1]];
+      var hi = hiA === '65+' ? '65+' : hiA.split('–')[1];
+      return 'Ages ' + (idx[0]===idx[idx.length-1] ? AGES[idx[0]] : lo + '–' + hi);
+    }
+    function desc(q){
+      var bits = [(q.topics||[]).join(', '), TYPES[q.type] || q.type, ago(q.updated), ageText(q.ages), q.cities && q.cities.length ? q.cities.join(', ') : 'All UK regions'];
+      return bits.filter(Boolean).map(esc).join(' · ');
+    }
+
+    // ── 1. code ──
+    function loadCode(code){
+      $('codeErr').textContent = ''; $('codeGo').disabled = true; $('codeGo').textContent = 'Checking…';
+      sb.rpc('report_shop_catalog', { p_code: code }).then(function(r){
+        $('codeGo').disabled = false; $('codeGo').textContent = 'See questions →';
+        if (r.error) { $('codeErr').textContent = /invalid_code/.test(r.error.message) ? 'That code isn’t valid or has expired. Please check it, or ask us for a new one.' : 'Something went wrong. Please try again.'; show('vGate'); return; }
+        S.code = code; S.qs = (r.data && r.data.questions) || [];
+        var ids = {}; S.qs.forEach(function(q){ ids[q.id]=1; }); S.cart = S.cart.filter(function(id){ return ids[id]; });
+        save(); renderTopics(); renderList(); renderBands(); show('vShop');
+      });
+    }
+    $('codeGo').onclick = function(){ var c = $('code').value.trim().toUpperCase(); if (c) loadCode(c); };
+    $('code').addEventListener('keydown', function(e){ if (e.key==='Enter') $('codeGo').click(); });
+
+    // ── 2. shop ──
+    function filtered(){
+      var q = S.q.toLowerCase();
+      return S.qs.filter(function(x){ return (!q || x.title.toLowerCase().indexOf(q) >= 0) && (!S.topic || (x.topics||[]).indexOf(S.topic) >= 0); });
+    }
+    function renderTopics(){
+      var count = {}; S.qs.forEach(function(q){ (q.topics||[]).forEach(function(t){ count[t]=(count[t]||0)+1; }); });
+      var ts = Object.keys(count).sort(function(a,b){ return count[b]-count[a] || a.localeCompare(b); });
+      var vis = S.allTopics ? ts : ts.slice(0, 10);
+      if (S.topic && vis.indexOf(S.topic) < 0) vis = vis.concat([S.topic]);
+      $('topics').innerHTML = ['<button class="pill' + (S.topic?'':' on') + '" data-t="">All topics</button>'].concat(vis.map(function(t){ return '<button class="pill' + (S.topic===t?' on':'') + '" data-t="' + esc(t) + '">' + esc(t) + '</button>'; })).join('') +
+        (ts.length > 10 ? '<button class="pill" data-more="1" style="border-style:dashed">' + (S.allTopics ? 'Fewer topics' : '+ ' + (ts.length - 10) + ' more topics') + '</button>' : '');
+      $('topics').querySelectorAll('.pill').forEach(function(b){ b.onclick = function(){
+        if (b.dataset.more) { S.allTopics = !S.allTopics; renderTopics(); return; }
+        S.topic = b.dataset.t; S.shown = PAGE; renderTopics(); renderList(); }; });
+    }
+    function renderList(){
+      var rows = filtered();
+      if (!S.qs.length) { $('list').innerHTML = '<p class="note" style="font-size:13px">No questions are available yet. Please check back soon.</p>'; $('more').classList.add('hidden'); return; }
+      if (!rows.length) { $('list').innerHTML = '<p class="note" style="font-size:13px">No questions match that search.</p>'; $('more').classList.add('hidden'); return; }
+      $('list').innerHTML = rows.slice(0, S.shown).map(function(q){
+        var on = S.cart.indexOf(q.id) >= 0;
+        return '<div class="qrow"><div><div class="t">' + esc(q.title) + '</div><div class="d">' + desc(q) + '</div></div>' +
+          '<button class="add' + (on?' in':'') + '" data-id="' + esc(q.id) + '">' + (on ? '✓ Added' : '+ Add') + '</button></div>';
+      }).join('');
+      $('more').classList.toggle('hidden', rows.length <= S.shown);
+      $('list').querySelectorAll('.add').forEach(function(b){ b.onclick = function(){ toggle(b.dataset.id); }; });
+    }
+    function toggle(id){
+      var i = S.cart.indexOf(id); if (i>=0) S.cart.splice(i,1); else S.cart.push(id);
+      save(); renderList(); renderBands(); cartbar();
+    }
+    function renderBands(){
+      var n = S.cart.length;
+      $('bands').innerHTML = BANDS.map(function(b){ return '<div class="band' + (n>=b.min && n<=b.max ? ' on' : '') + '"><div class="k">' + b.k + '</div><div class="p">' + gbp(b.p) + '</div></div>'; }).join('');
+    }
+    $('search').addEventListener('input', function(e){ S.q = e.target.value; S.shown = PAGE; renderList(); });
+    $('more').onclick = function(){ S.shown += PAGE; renderList(); };
+
+    function cartbar(){
+      var n = S.cart.length, onShop = !$('vShop').classList.contains('hidden');
+      $('cartbar').classList.toggle('hidden', !onShop || n === 0);
+      if (!n) return;
+      if (n > 10) {
+        $('cartK').textContent = n + ' questions';
+        $('cartV').textContent = 'More than 10 needs a custom quote';
+        $('cartGo').textContent = 'Get in touch →';
+      } else {
+        $('cartK').textContent = n + (n===1 ? ' question' : ' questions');
+        $('cartV').textContent = gbp(price(n)) + ' · ' + gbp(Math.round(price(n)*0.2)) + ' deposit today';
+        $('cartGo').textContent = 'Continue →';
+      }
+    }
+    $('cartGo').onclick = function(){
+      if (S.cart.length > 10) { location.href = 'contact.html'; return; }
+      renderSummary(); show('vDetails');
+    };
+
+    // ── 3. details ──
+    function renderSummary(){
+      var byId = {}; S.qs.forEach(function(q){ byId[q.id]=q; });
+      $('sum').innerHTML = S.cart.map(function(id){ var q = byId[id]; return q ? '<li><span>' + esc(q.title) + '</span><button data-id="' + esc(id) + '">Remove</button></li>' : ''; }).join('');
+      $('sum').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ toggle(b.dataset.id); if (!S.cart.length) { show('vShop'); return; } renderSummary(); }; });
+      var n = S.cart.length, p = price(n), dep = Math.round(p*0.2);
+      $('tot').innerHTML = '<div><span>' + n + (n===1?' question':' questions') + '</span><span>' + gbp(p) + '</span></div>' +
+        '<div><span>Deposit today (20%)</span><b>' + gbp(dep) + '</b></div>' +
+        '<div style="color:var(--mute)"><span>Balance on delivery</span><span>' + gbp(p-dep) + '</span></div>';
+      $('pay').textContent = 'Pay ' + gbp(dep) + ' deposit →';
+      check();
+    }
+    function val(id){ return ($(id).value || '').trim(); }
+    function ok(){ return val('fn') && val('company') && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')) && S.cart.length >= 1 && S.cart.length <= 10; }
+    function check(){ $('pay').disabled = !ok(); }
+    ['fn','ln','email','company'].forEach(function(id){ $(id).addEventListener('input', check); });
+    $('back').onclick = function(){ renderList(); show('vShop'); };
+    $('pay').onclick = function(){
+      if (!ok()) return;
+      var label = $('pay').textContent; $('pay').disabled = true; $('pay').textContent = 'Taking you to secure payment…'; $('payErr').textContent = '';
+      fetch(FN, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({
+        action:'checkout', code:S.code, question_ids:S.cart, first_name:val('fn'), last_name:val('ln'), email:val('email'), company:val('company')
+      }) }).then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); }).then(function(res){
+        if (res.ok && res.j.url) { location.href = res.j.url; return; }
+        $('payErr').textContent = (res.j && res.j.error) || 'Something went wrong. Please try again.';
+        $('pay').disabled = false; $('pay').textContent = label;
+      }).catch(function(){ $('payErr').textContent = 'We couldn’t reach the payment page. Please check your connection and try again.'; $('pay').disabled = false; $('pay').textContent = label; });
+    };
+
+    // ── start ──
+    var params = new URLSearchParams(location.search);
+    if (params.get('session_id')) { S.cart = []; save(); show('vDone'); return; }
+    var urlCode = (params.get('code') || '').trim().toUpperCase();
+    if (urlCode) { $('code').value = urlCode; loadCode(urlCode); }
+    else if (S.code) { $('code').value = S.code; loadCode(S.code); }
+    if (params.get('cancelled')) $('codeErr').textContent = '';
+  })();
+  </script>
+</body>
+</html>
