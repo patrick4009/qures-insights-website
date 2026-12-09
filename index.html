@@ -216,6 +216,11 @@
   .report-m{ display:none; }
   @media(max-width:1180px){ .corner .app-corner{ display:none; } .app-fab{ display:inline-flex !important; } }
   @media(max-width:860px){ body:has(.report-m){ padding-top:58px; } .corner{ display:none; } .report-m{ display:flex; align-items:center; justify-content:center; margin-top:8px; height:46px; border-radius:10px; background:var(--ink); color:var(--surface); font-family:var(--mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; text-decoration:none; box-shadow:0 6px 24px rgba(20,20,20,.12); } }
+  /* Get a report: a copper glow sweeps through the black button */
+  .report-corner,.report-m{ background:linear-gradient(110deg,#0A0A0A 0%,#0A0A0A 28%,#6E3B1A 42%,#E39A5C 50%,#6E3B1A 58%,#0A0A0A 72%,#0A0A0A 100%); background-size:260% 100%; animation:reportGlow 1.6s ease-in-out infinite; border-color:transparent; box-shadow:0 6px 24px rgba(176,106,53,.32), inset 0 0 0 1px rgba(227,154,92,.35); }
+  .report-corner:hover,.report-m:hover{ background:linear-gradient(110deg,#0A0A0A 0%,#0A0A0A 28%,#6E3B1A 42%,#E39A5C 50%,#6E3B1A 58%,#0A0A0A 72%,#0A0A0A 100%); background-size:260% 100%; box-shadow:0 8px 32px rgba(176,106,53,.55), inset 0 0 0 1px rgba(227,154,92,.6); }
+  @keyframes reportGlow{ 0%{ background-position:100% 0; } 100%{ background-position:0% 0; } }
+  @media(prefers-reduced-motion:reduce){ .report-corner,.report-m{ animation:none; background-position:50% 0; } }
 </style>
 </head>
 <body>
