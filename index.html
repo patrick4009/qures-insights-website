@@ -209,6 +209,13 @@
   .contact-fab .d{ width:7px; height:7px; border-radius:50%; background:var(--copper); animation:pulse 1.6s infinite; }
   .btn.dark:hover{ background:var(--copper); }
   @media(max-width:560px){ .contact-fab{ left:14px; bottom:54px; height:42px; padding:0 14px; font-size:11px; } }
+.corner{ position:fixed; top:16px; right:24px; z-index:40; display:flex; gap:10px; }
+  .corner .app-corner{ position:static; }
+  .report-corner{ height:57px; box-sizing:border-box; display:flex; align-items:center; padding:0 18px; border-radius:10px; background:var(--ink); border:1.5px solid var(--ink); box-shadow:0 6px 24px rgba(20,20,20,.12); color:var(--surface); font-family:var(--mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; text-decoration:none; transition:background .2s, border-color .2s; }
+  .report-corner:hover{ background:var(--copper); border-color:var(--copper); }
+  .report-m{ display:none; }
+  @media(max-width:1180px){ .corner .app-corner{ display:none; } .app-fab{ display:inline-flex !important; } }
+  @media(max-width:860px){ body:has(.report-m){ padding-top:58px; } .corner{ display:none; } .report-m{ display:flex; align-items:center; justify-content:center; margin-top:8px; height:46px; border-radius:10px; background:var(--ink); color:var(--surface); font-family:var(--mono); font-size:12px; letter-spacing:.05em; text-transform:uppercase; text-decoration:none; box-shadow:0 6px 24px rgba(20,20,20,.12); } }
 </style>
 </head>
 <body>
@@ -228,8 +235,9 @@
         <div class="nav-cta"><a href="mailto:admin@quresinsights.com" id="navAsk">Contact us</a></div>
       </nav>
     </div>
+    <a class="report-m" href="pages/reports.html">Get a report →</a>
   </header>
-  <a class="app-corner" href="https://qures.app" target="_blank" rel="noopener">Get the app ↗</a>
+  <div class="corner"><a class="app-corner" href="https://qures.app" target="_blank" rel="noopener">Get the app ↗</a><a class="report-corner" href="pages/reports.html">Get a report →</a></div>
   <div class="nav-blur" id="navBlur"></div>
 
   <main class="container">
