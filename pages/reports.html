@@ -103,7 +103,7 @@
       <div class="rs-hero" style="padding-bottom:20px">
         <span class="label">[ Choose your questions ]</span>
         <h1 style="margin-top:18px">Build your report.</h1>
-        <p>Add the questions you want. You pay one flat price for the report, depending on how many you choose.</p>
+        <p id="shopIntro">Pick up to 3 questions and your report is free. From the 4th question, you pay one flat price for the report.</p>
       </div>
       <div class="rec hidden" id="rec">
         <div class="rec-h"><div><span class="label">[ Picked for you ]</span><p class="rec-p">We chose these with your business in mind.</p></div><button class="add" id="recAll">+ Add all 3</button></div>
@@ -132,7 +132,7 @@
           <div class="fld"><label for="company">Company you work for or represent</label><input id="company" placeholder="Company name" autocomplete="organization"></div>
           <button class="btn dark" id="pay" style="width:100%; justify-content:center; margin-top:6px" disabled>Pay deposit →</button>
           <div class="err" id="payErr"></div>
-          <p class="note">You'll pay a 20% deposit securely with Stripe. We save your card and charge the balance when your report is delivered. If we can't deliver it, the deposit is refunded in full.</p>
+          <p class="note" id="payNote">You'll pay a 20% deposit securely with Stripe. We save your card and charge the balance when your report is delivered. If we can't deliver it, the deposit is refunded in full.</p>
         </div>
         <div>
           <span class="label">Your report</span>
@@ -147,8 +147,8 @@
     <section id="vDone" class="hidden">
       <div class="done" style="padding-top:150px">
         <div class="tick">✓</div>
-        <h3>Deposit received. Thank you.</h3>
-        <p>Your order is confirmed and a receipt is on its way to your inbox. We'll email you when your report is ready. The balance is charged to the same card then, and your download link follows straight away.</p>
+        <h3 id="doneH">Deposit received. Thank you.</h3>
+        <p id="doneP">Your order is confirmed and a receipt is on its way to your inbox. We'll email you when your report is ready. The balance is charged to the same card then, and your download link follows straight away.</p>
         <a class="btn ghost" href="../index.html" style="margin-top:26px">Back to home</a>
       </div>
     </section>
@@ -170,13 +170,15 @@
     var FN = 'https://oadcdwkwzllvgjpuqvtm.supabase.co/functions/v1/report-shop';
     var TYPES = { multiple_choice:'Multiple choice', yes_no:'Yes / No', rating:'0–10 scale', likert:'Agree → Disagree', dropdown:'Dropdown', ranking:'Ranking', brand_comparison:'Brand comparison', product_preference:'Product preference', short_text:'Short text', open_text:'Open feedback' };
     var AGES = ['16–17','18–24','25–34','35–44','45–54','55–64','65+'];
-    var BANDS = [{k:'1 question', min:1, max:1, p:14900}, {k:'2–5 questions', min:2, max:5, p:44900}, {k:'6–10 questions', min:6, max:10, p:79900}];
+    var FREE = 3;
+    var BANDS = [{k:'Up to 3 questions', min:1, max:3, p:0}, {k:'4–5 questions', min:4, max:5, p:44900}, {k:'6–10 questions', min:6, max:10, p:79900}];
     var PAGE = 40;
-    var S = { code:'', qs:[], cart:[], q:'', topic:'', shown:PAGE };
+    var S = { code:'', qs:[], cart:[], q:'', topic:'', shown:PAGE, freeLeft:FREE };
     try { var saved = JSON.parse(sessionStorage.getItem('qrShop') || '{}'); S.code = saved.code || ''; S.cart = saved.cart || []; } catch(e) {}
     function save(){ sessionStorage.setItem('qrShop', JSON.stringify({ code:S.code, cart:S.cart })); }
     var $ = function(id){ return document.getElementById(id); };
     function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function isFree(n){ return n >= 1 && n <= FREE && S.freeLeft > 0; }
     function gbp(p){ return '£' + (p/100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }); }
     function price(n){ for (var i=0;i<BANDS.length;i++) if (n>=BANDS[i].min && n<=BANDS[i].max) return BANDS[i].p; return null; }
     function show(v){ ['vGate','vShop','vDetails','vDone'].forEach(function(id){ $(id).classList.toggle('hidden', id!==v); }); window.scrollTo(0,0); cartbar(); }
@@ -202,6 +204,8 @@
         S.code = code; S.qs = (r.data && r.data.questions) || [];
         var ids = {}; S.qs.forEach(function(q){ ids[q.id]=1; }); S.cart = S.cart.filter(function(id){ return ids[id]; });
         S.rec = ((r.data && r.data.recommended) || []).filter(function(id){ return ids[id]; });
+        S.freeLeft = (r.data && typeof r.data.free_left === 'number') ? r.data.free_left : FREE;
+        $('shopIntro').textContent = S.freeLeft > 0 ? 'Pick up to 3 questions and your report is free. From the 4th question, you pay one flat price for the report.' : 'Your free report on this code has been used. Pick 4 or more questions for a paid report.';
         save(); renderTopics(); renderList(); renderBands(); show('vShop');
       });
     }
@@ -261,16 +265,23 @@
     }
     function renderBands(){
       var n = S.cart.length;
-      $('bands').innerHTML = BANDS.map(function(b){ return '<div class="band' + (n>=b.min && n<=b.max ? ' on' : '') + '"><div class="k">' + b.k + '</div><div class="p">' + gbp(b.p) + '</div></div>'; }).join('');
+      $('bands').innerHTML = BANDS.map(function(b){ var p = b.p === 0 ? (S.freeLeft > 0 ? 'Free' : 'Used') : gbp(b.p); return '<div class="band' + (n>=b.min && n<=b.max ? ' on' : '') + '"><div class="k">' + b.k + '</div><div class="p">' + p + '</div></div>'; }).join('');
     }
     $('search').addEventListener('input', function(e){ S.q = e.target.value; S.shown = PAGE; renderList(); });
     $('more').onclick = function(){ S.shown += PAGE; renderList(); };
 
     function cartbar(){
       var n = S.cart.length, onShop = !$('vShop').classList.contains('hidden');
-      $('cartbar').classList.toggle('hidden', !onShop || n === 0);
-      if (!n) return;
-      if (n > 10) {
+      $('cartbar').classList.toggle('hidden', !onShop || (n === 0 && S.freeLeft <= 0));
+      $('cartGo').classList.toggle('hidden', n === 0 || (n <= FREE && S.freeLeft <= 0));
+      if (n <= FREE && S.freeLeft > 0) {
+        $('cartK').textContent = n ? n + (n===1 ? ' question' : ' questions') + ' · Free' : 'Your free report';
+        $('cartV').textContent = n < FREE ? 'Pick ' + (FREE - n) + (n ? ' more' : '') + ' at no charge' : 'Your report is free';
+        $('cartGo').textContent = 'Continue →';
+      } else if (n <= FREE) {
+        $('cartK').textContent = n + (n===1 ? ' question' : ' questions');
+        $('cartV').textContent = 'Add ' + (FREE + 1 - n) + ' more for a paid report';
+      } else if (n > 10) {
         $('cartK').textContent = n + ' questions';
         $('cartV').textContent = 'More than 10 needs a custom quote';
         $('cartGo').textContent = 'Get in touch →';
@@ -282,6 +293,7 @@
     }
     $('cartGo').onclick = function(){
       if (S.cart.length > 10) { location.href = 'contact.html'; return; }
+      if (S.cart.length <= FREE && S.freeLeft <= 0) return;
       renderSummary(); show('vDetails');
     };
 
@@ -291,6 +303,14 @@
       $('sum').innerHTML = S.cart.map(function(id){ var q = byId[id]; return q ? '<li><span>' + esc(q.title) + '</span><button data-id="' + esc(id) + '">Remove</button></li>' : ''; }).join('');
       $('sum').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ toggle(b.dataset.id); if (!S.cart.length) { show('vShop'); return; } renderSummary(); }; });
       var n = S.cart.length, p = price(n), dep = Math.round(p*0.2);
+      if (isFree(n)) {
+        $('tot').innerHTML = '<div><span>' + n + (n===1?' question':' questions') + '</span><b>Free</b></div>' +
+          (n < FREE ? '<div style="color:var(--mute)"><span>You can add ' + (FREE - n) + ' more at no charge</span><span></span></div>' : '');
+        $('pay').textContent = 'Get my free report →';
+        $('payNote').textContent = 'No payment needed. We\u2019ll email you a download link as soon as your report is ready.';
+        check(); return;
+      }
+      $('payNote').textContent = 'You\u2019ll pay a 20% deposit securely with Stripe. We save your card and charge the balance when your report is delivered. If we can\u2019t deliver it, the deposit is refunded in full.';
       $('tot').innerHTML = '<div><span>' + n + (n===1?' question':' questions') + '</span><span>' + gbp(p) + '</span></div>' +
         '<div><span>Deposit today (20%)</span><b>' + gbp(dep) + '</b></div>' +
         '<div style="color:var(--mute)"><span>Balance on delivery</span><span>' + gbp(p-dep) + '</span></div>';
@@ -298,17 +318,23 @@
       check();
     }
     function val(id){ return ($(id).value || '').trim(); }
-    function ok(){ return val('fn') && val('company') && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')) && S.cart.length >= 1 && S.cart.length <= 10; }
+    function ok(){ return val('fn') && val('company') && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')) && S.cart.length >= 1 && S.cart.length <= 10 && (S.cart.length > FREE || S.freeLeft > 0); }
     function check(){ $('pay').disabled = !ok(); }
     ['fn','ln','email','company'].forEach(function(id){ $(id).addEventListener('input', check); });
     $('back').onclick = function(){ renderList(); show('vShop'); };
     $('pay').onclick = function(){
       if (!ok()) return;
-      var label = $('pay').textContent; $('pay').disabled = true; $('pay').textContent = 'Taking you to secure payment…'; $('payErr').textContent = '';
+      var label = $('pay').textContent; $('pay').disabled = true; $('pay').textContent = isFree(S.cart.length) ? 'Placing your order…' : 'Taking you to secure payment…'; $('payErr').textContent = '';
       fetch(FN, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({
         action:'checkout', code:S.code, question_ids:S.cart, first_name:val('fn'), last_name:val('ln'), email:val('email'), company:val('company')
       }) }).then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); }).then(function(res){
         if (res.ok && res.j.url) { location.href = res.j.url; return; }
+        if (res.ok && res.j.free) {
+          S.cart = []; S.freeLeft = 0; save();
+          $('doneH').textContent = 'Your free report is on its way.';
+          $('doneP').textContent = 'Your order is confirmed and a confirmation is on its way to your inbox. We\u2019ll email you a download link as soon as your report is ready.';
+          show('vDone'); return;
+        }
         $('payErr').textContent = (res.j && res.j.error) || 'Something went wrong. Please try again.';
         $('pay').disabled = false; $('pay').textContent = label;
       }).catch(function(){ $('payErr').textContent = 'We couldn’t reach the payment page. Please check your connection and try again.'; $('pay').disabled = false; $('pay').textContent = label; });
