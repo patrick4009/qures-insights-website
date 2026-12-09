@@ -56,6 +56,10 @@
   .done .tick{ width:60px; height:60px; border-radius:50%; background:var(--ink); color:var(--surface); display:flex; align-items:center; justify-content:center; font-size:26px; margin:0 auto 18px; }
   .done h3{ font-family:var(--display); font-weight:700; font-size:26px; letter-spacing:-.02em; }
   .done p{ font-family:var(--mono); font-size:13px; color:var(--mute); margin-top:12px; line-height:1.65; }
+  .rec{ border:1px solid var(--ink); border-radius:18px; padding:18px 20px 4px; margin:0 0 26px; background:var(--surface); }
+  .rec-h{ display:flex; gap:14px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; margin-bottom:6px; }
+  .rec-p{ font-family:var(--mono); font-size:11.5px; color:var(--mute); margin-top:8px; }
+  .rec .qrow:last-child{ border-bottom:none; }
   .hidden{ display:none !important; }
   main{ padding-bottom:190px; }
   @media(max-width:860px){ .checkout{ grid-template-columns:1fr; } }
@@ -100,6 +104,10 @@
         <span class="label">[ Choose your questions ]</span>
         <h1 style="margin-top:18px">Build your report.</h1>
         <p>Add the questions you want. You pay one flat price for the report, depending on how many you choose.</p>
+      </div>
+      <div class="rec hidden" id="rec">
+        <div class="rec-h"><div><span class="label">[ Picked for you ]</span><p class="rec-p">We chose these with your business in mind.</p></div><button class="add" id="recAll">+ Add all 3</button></div>
+        <div id="recList"></div>
       </div>
       <div class="bands" id="bands"></div>
       <div class="tools"><input id="search" placeholder="Search questions" autocomplete="off"></div>
@@ -193,6 +201,7 @@
         if (r.error) { $('codeErr').textContent = /invalid_code/.test(r.error.message) ? 'That code isn’t valid or has expired. Please check it, or ask us for a new one.' : 'Something went wrong. Please try again.'; show('vGate'); return; }
         S.code = code; S.qs = (r.data && r.data.questions) || [];
         var ids = {}; S.qs.forEach(function(q){ ids[q.id]=1; }); S.cart = S.cart.filter(function(id){ return ids[id]; });
+        S.rec = ((r.data && r.data.recommended) || []).filter(function(id){ return ids[id]; });
         save(); renderTopics(); renderList(); renderBands(); show('vShop');
       });
     }
@@ -201,9 +210,31 @@
 
     // ── 2. shop ──
     function filtered(){
-      var q = S.q.toLowerCase();
-      return S.qs.filter(function(x){ return (!q || x.title.toLowerCase().indexOf(q) >= 0) && (!S.topic || (x.topics||[]).indexOf(S.topic) >= 0); });
+      var q = S.q.toLowerCase(), hideRec = !q && !S.topic;
+      return S.qs.filter(function(x){ return (!hideRec || (S.rec||[]).indexOf(x.id) < 0) && (!q || x.title.toLowerCase().indexOf(q) >= 0) && (!S.topic || (x.topics||[]).indexOf(S.topic) >= 0); });
     }
+    function qrow(q){
+      var on = S.cart.indexOf(q.id) >= 0;
+      return '<div class="qrow"><div><div class="t">' + esc(q.title) + '</div><div class="d">' + desc(q) + '</div></div>' +
+        '<button class="add' + (on?' in':'') + '" data-id="' + esc(q.id) + '">' + (on ? '✓ Added' : '+ Add') + '</button></div>';
+    }
+    function renderRec(){
+      var byId = {}; S.qs.forEach(function(q){ byId[q.id]=q; });
+      var rec = (S.rec||[]).map(function(id){ return byId[id]; }).filter(Boolean);
+      $('rec').classList.toggle('hidden', !rec.length);
+      if (!rec.length) return;
+      $('recList').innerHTML = rec.map(qrow).join('');
+      $('recList').querySelectorAll('.add').forEach(function(b){ b.onclick = function(){ toggle(b.dataset.id); }; });
+      var all = rec.every(function(q){ return S.cart.indexOf(q.id) >= 0; });
+      $('recAll').textContent = all ? '✓ All added' : '+ Add all ' + rec.length;
+      $('recAll').classList.toggle('in', all);
+    }
+    $('recAll').onclick = function(){
+      var rec = S.rec||[], all = rec.every(function(id){ return S.cart.indexOf(id) >= 0; });
+      if (all) S.cart = S.cart.filter(function(id){ return rec.indexOf(id) < 0; });
+      else rec.forEach(function(id){ if (S.cart.indexOf(id) < 0) S.cart.push(id); });
+      save(); renderList(); renderBands(); cartbar();
+    };
     function renderTopics(){
       var count = {}; S.qs.forEach(function(q){ (q.topics||[]).forEach(function(t){ count[t]=(count[t]||0)+1; }); });
       var ts = Object.keys(count).sort(function(a,b){ return count[b]-count[a] || a.localeCompare(b); });
@@ -216,14 +247,11 @@
         S.topic = b.dataset.t; S.shown = PAGE; renderTopics(); renderList(); }; });
     }
     function renderList(){
+      renderRec();
       var rows = filtered();
       if (!S.qs.length) { $('list').innerHTML = '<p class="note" style="font-size:13px">No questions are available yet. Please check back soon.</p>'; $('more').classList.add('hidden'); return; }
       if (!rows.length) { $('list').innerHTML = '<p class="note" style="font-size:13px">No questions match that search.</p>'; $('more').classList.add('hidden'); return; }
-      $('list').innerHTML = rows.slice(0, S.shown).map(function(q){
-        var on = S.cart.indexOf(q.id) >= 0;
-        return '<div class="qrow"><div><div class="t">' + esc(q.title) + '</div><div class="d">' + desc(q) + '</div></div>' +
-          '<button class="add' + (on?' in':'') + '" data-id="' + esc(q.id) + '">' + (on ? '✓ Added' : '+ Add') + '</button></div>';
-      }).join('');
+      $('list').innerHTML = rows.slice(0, S.shown).map(qrow).join('');
       $('more').classList.toggle('hidden', rows.length <= S.shown);
       $('list').querySelectorAll('.add').forEach(function(b){ b.onclick = function(){ toggle(b.dataset.id); }; });
     }
