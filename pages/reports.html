@@ -116,8 +116,8 @@
     <section id="vGate">
       <div class="rs-hero">
         <span class="label">[ Reports ]</span>
-        <h1 style="margin-top:18px">What UK consumers<br>already told us.</h1>
-        <p>Make confident decisions with accurate, first-hand UK consumer sentiment. We've already asked people about what they buy, use, choose and think, so you can stop guessing and move forward with confidence.</p>
+        <h1 style="margin-top:18px">What consumers<br>already told us.</h1>
+        <p>Make confident decisions with accurate, first-hand consumer sentiment. We've already asked people about what they buy, use, choose and think, so you can stop guessing and move forward with confidence.</p>
         <p class="how">Enter the code we sent you and pick up to 3 questions at no charge. The ones we chose for your business are waiting at the top. We will deliver to you a report on how people answered, broken down by age and region, with a per-location heatmap and a QuRes Insight Score.</p>
       </div>
       <div class="panel gate">
@@ -243,7 +243,7 @@
     document.addEventListener('visibilitychange', function(){
       if (document.visibilityState === 'hidden' && S.code && ['questions','details'].indexOf(view()) >= 0) track('left', { step:view(), n:S.cart.length });
     });
-    var TYPES = { multiple_choice:'Multiple choice', yes_no:'Yes / No', rating:'0–10 scale', likert:'Agree → Disagree', dropdown:'Dropdown', ranking:'Ranking', brand_comparison:'Brand comparison', product_preference:'Product preference', short_text:'Short text', open_text:'Open feedback' };
+    var TYPES = { multiple_choice:'Multiple Choice', yes_no:'Yes / No', rating:'0–10 Scale', likert:'Agree → Disagree', dropdown:'Dropdown', ranking:'Ranking', brand_comparison:'Brand Comparison', product_preference:'Product Preference', short_text:'Short Text', open_text:'Open Feedback' };
     var AGES = ['16–17','18–24','25–34','35–44','45–54','55–64','65+'];
     var FREE = 3;
     var BANDS = [{k:'Up to 3 questions', min:1, max:3, p:0}, {k:'4–5 questions', min:4, max:5, p:44900}, {k:'6–10 questions', min:6, max:10, p:79900}];

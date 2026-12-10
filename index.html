@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>QuRes for business - Ask UK consumers questions</title>
+<title>QuRes for business - Ask real consumers questions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -138,11 +138,17 @@
   .step .desc{ grid-column:7 / span 5; font-family:var(--mono); font-size:13px; line-height:1.55; color:var(--mute); }
   @media(max-width:860px){ .step{ grid-template-columns:1fr; gap:10px; } .step .ix,.step .name,.step .desc{ grid-column:1 / -1; } .work-head h2{ grid-column:1/-1; } .work-head .r{ display:none; } }
 
-  .marquee{ border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-top:120px; overflow:hidden; white-space:nowrap; padding:22px 0; }
-  .marquee .track{ display:inline-block; animation:scroll 30s linear infinite; }
-  .marquee span{ font-family:var(--display); font-weight:700; letter-spacing:-.03em; font-size:clamp(24px,4vw,50px); padding:0 20px; }
-  .marquee span i{ color:var(--copper); font-style:normal; }
   @keyframes scroll{ to{ transform:translateX(-50%); } }
+  .formats{ margin-top:clamp(70px,11vh,130px); }
+  .fm-head{ margin-bottom:16px; }
+  .fm-rail{ overflow:hidden; padding:4px 0; -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent); mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent); }
+  .fm-track{ display:flex; gap:12px; width:max-content; animation:scroll 46s linear infinite; }
+  .fm-rail:hover .fm-track{ animation-play-state:paused; }
+  .fm-pill{ display:inline-flex; align-items:center; gap:12px; padding:14px 22px 14px 16px; margin-right:0; border-radius:999px; border:1px solid var(--border); background:var(--surface); font-family:var(--display); font-weight:600; font-size:clamp(16px,1.7vw,21px); letter-spacing:-.015em; color:var(--ink); white-space:nowrap; box-shadow:0 2px 10px rgba(20,20,20,.04); }
+  .fm-pill .k{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:999px; background:var(--copper-tint); color:var(--copper); font-family:var(--mono); font-size:11px; font-weight:500; letter-spacing:0; }
+  .work.after-formats{ padding-top:clamp(60px,9vh,110px); }
+  .cov-map img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; padding:14px; box-sizing:border-box; }
+  @media (prefers-reduced-motion:reduce){ .fm-track{ animation:none; flex-wrap:wrap; width:auto; } .fm-track > span[aria-hidden]{ display:none !important; } }
 
   .rowsec{ padding-top:clamp(64px,10vh,110px); }
   .foot{ padding:clamp(90px,14vh,160px) 0 150px; }
@@ -189,7 +195,7 @@
   .faq p{ font-family:var(--mono); font-size:13px; line-height:1.65; color:var(--mute); max-width:660px; padding:0 0 22px; }
 
   .cov-grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:clamp(24px,4vw,56px); align-items:center; border-top:1px solid var(--line); padding-top:36px; }
-  .cov-map{ position:relative; width:100%; aspect-ratio:1.7/1; border-radius:16px; overflow:hidden; background:var(--surface); border:1px solid var(--border); }
+  .cov-map{ position:relative; width:100%; aspect-ratio:2/1; border-radius:16px; overflow:hidden; background:var(--surface); border:1px solid var(--border); }
   .cov-list{ display:flex; flex-direction:column; }
   .cov-row{ display:flex; align-items:baseline; justify-content:space-between; gap:14px; padding:11px 0; border-bottom:1px solid var(--line); }
   .cov-row .cc{ font-family:var(--display); font-weight:600; font-size:15px; color:var(--ink); letter-spacing:-.01em; }
@@ -251,8 +257,8 @@
       <div class="hero-grid">
         <div class="hero-copy">
           <span class="label">[ QuRes for Business ]</span>
-          <h2>Real <span class="cu">answers</span> from real <span class="cu">UK</span> consumers.</h2>
-          <p>Make confident decisions with accurate, first-hand UK consumer sentiment. Send a question to a targeted, opted-in audience and get back clean, anonymous insight.</p>
+          <h2>Real <span class="cu">answers</span> from real <span class="cu">consumers</span>.</h2>
+          <p>Make confident decisions with accurate, first-hand consumer sentiment. Send a question to a targeted, opted-in audience and get back clean, anonymous insight.</p>
         </div>
         <div class="stage">
           <div class="builder">
@@ -271,21 +277,26 @@
       </div>
 
       <div class="stats">
-        <div class="stat reveal"><div class="n">UK</div><div class="l">Consumers only</div></div>
         <div class="stat reveal"><div class="n">10</div><div class="l">Answer formats</div></div>
-        <div class="stat reveal"><div class="n">Opt-in</div><div class="l">Rewarded members</div></div>
-        <div class="stat reveal"><div class="n">Private</div><div class="l">No names on answers</div></div>
+        <div class="stat reveal"><div class="n">Targeted</div><div class="l">By age, topic &amp; location</div></div>
+        <div class="stat reveal"><div class="n">Rewarded</div><div class="l">Members earn for accepted answers</div></div>
+        <div class="stat reveal"><div class="n">Screened</div><div class="l">Low-quality answers removed</div></div>
       </div>
     </section>
 
-    <section class="work" id="how">
+    <section class="formats" aria-label="The ten answer formats">
+      <div class="fm-head reveal"><span class="label">[ Ten answer formats ]</span></div>
+      <div class="fm-rail reveal"><div class="fm-track"><span class="fm-pill"><span class="k">01</span>Multiple Choice</span><span class="fm-pill"><span class="k">02</span>Yes / No</span><span class="fm-pill"><span class="k">03</span>0–10 Scale</span><span class="fm-pill"><span class="k">04</span>Agree → Disagree</span><span class="fm-pill"><span class="k">05</span>Dropdown</span><span class="fm-pill"><span class="k">06</span>Ranking</span><span class="fm-pill"><span class="k">07</span>Brand Comparison</span><span class="fm-pill"><span class="k">08</span>Product Preference</span><span class="fm-pill"><span class="k">09</span>Short Text</span><span class="fm-pill"><span class="k">10</span>Open Feedback</span><span aria-hidden="true" style="display:contents"><span class="fm-pill"><span class="k">01</span>Multiple Choice</span><span class="fm-pill"><span class="k">02</span>Yes / No</span><span class="fm-pill"><span class="k">03</span>0–10 Scale</span><span class="fm-pill"><span class="k">04</span>Agree → Disagree</span><span class="fm-pill"><span class="k">05</span>Dropdown</span><span class="fm-pill"><span class="k">06</span>Ranking</span><span class="fm-pill"><span class="k">07</span>Brand Comparison</span><span class="fm-pill"><span class="k">08</span>Product Preference</span><span class="fm-pill"><span class="k">09</span>Short Text</span><span class="fm-pill"><span class="k">10</span>Open Feedback</span></span></div></div>
+    </section>
+
+    <section class="work after-formats" id="how">
       <div class="work-head">
         <h2 class="reveal">From a question in your head to a report on your desk. Here's the whole loop.</h2>
         <div class="r reveal"><span class="label">[ How it works ]</span></div>
       </div>
       <div class="copper-card">
         <div class="step reveal"><div class="ix">01</div><div class="name">Target</div><div class="desc">Choose who answers, age group, location down to the city, topics and interests. We match an anonymous, opted-in audience.</div></div>
-        <div class="step reveal"><div class="ix">02</div><div class="name">Ask</div><div class="desc">Write your question and pick from ten answer formats, multiple choice, scales, ranking, open text and more. Set the reward.</div></div>
+        <div class="step reveal"><div class="ix">02</div><div class="name">Ask</div><div class="desc">Write your question and pick from ten answer formats, from Multiple Choice and the 0–10 Scale to Ranking and Open Feedback. Set the reward.</div></div>
         <div class="step reveal"><div class="ix">03</div><div class="name">Collect</div><div class="desc">Members answer inside the QuRes app and earn points. Answer-time and drop-off are tracked per question, and low-quality answers are screened out.</div></div>
         <div class="step reveal"><div class="ix">04</div><div class="name">Report</div><div class="desc">Get distributions, segment breakdowns and a QuRes Insight Score, exported as a branded PDF, ready to share.</div></div>
       </div>
@@ -297,21 +308,14 @@
         <div class="r reveal"><span class="label">[ FAQ ]</span></div>
       </div>
       <div class="faq">
-                <details class="reveal"><summary>Who actually answers?<span class="pm">+</span></summary><p>Real, opted-in members of the QuRes app who earn points for answering. They're everyday UK consumers, matched to your targeting.</p></details>
+                <details class="reveal"><summary>Who actually answers?<span class="pm">+</span></summary><p>Real, opted-in members of the QuRes app who earn points for answering. They're everyday consumers, matched to your targeting.</p></details>
         <details class="reveal"><summary>Is it anonymous and GDPR-compliant?<span class="pm">+</span></summary><p>Yes, by design. You only ever see grouped trends and percentages. A response is never tied to a name, and members can export or delete their data at any time.</p></details>
-        <details class="reveal"><summary>How precisely can I target?<span class="pm">+</span></summary><p>Age group, topics and interests, and location across the UK: the whole country, chosen cities, or a radius in miles around a city.</p></details>
-        <details class="reveal"><summary>What answer formats can I use?<span class="pm">+</span></summary><p>All ten: multiple choice, yes/no, 0–10 scale, agree-to-disagree, dropdown, ranking, brand and product comparison, short text and open feedback.</p></details>
+        <details class="reveal"><summary>How precisely can I target?<span class="pm">+</span></summary><p>Age group, topics and interests, and location: the whole country, chosen cities, or a radius in miles around a city.</p></details>
+        <details class="reveal"><summary>What answer formats can I use?<span class="pm">+</span></summary><p>All ten: Multiple Choice, Yes / No, 0–10 Scale, Agree → Disagree, Dropdown, Ranking, Brand Comparison, Product Preference, Short Text and Open Feedback.</p></details>
         <details class="reveal"><summary>What do I get at the end?<span class="pm">+</span></summary><p>A branded PDF report with distributions, segment breakdowns by age and region, a per-location response heatmap, a QuRes Insight Score and editable recommendations.</p></details>
         <details class="reveal"><summary>How much does it cost?<span class="pm">+</span></summary><p>It depends on your audience, sample size and cadence. There's no public price list, every brief is different. <a href="pages/pricing.html" style="color:var(--ink);text-decoration:underline">See pricing</a> or <a href="pages/contact.html" style="color:var(--ink);text-decoration:underline">book a demo</a>.</p></details>
       </div>
     </section>
-
-    <div class="marquee">
-      <div class="track">
-        <span>Multiple choice <i>✲</i> Yes / No <i>✲</i> 0–10 scale <i>✲</i> Ranking <i>✲</i> Open text <i>✲</i> </span>
-        <span>Multiple choice <i>✲</i> Yes / No <i>✲</i> 0–10 scale <i>✲</i> Ranking <i>✲</i> Open text <i>✲</i> </span>
-      </div>
-    </div>
 
     <section class="rowsec coverage" id="coverage">
       <div class="work-head">
@@ -319,16 +323,16 @@
         <div class="r reveal"><span class="label">[ Coverage ]</span></div>
       </div>
       <div class="cov-grid">
-        <div class="cov-map reveal" id="covMap"></div>
+        <div class="cov-map reveal"><img src="img/world-uk.svg" alt="World map with the United Kingdom highlighted" loading="lazy"></div>
         <div class="cov-list reveal">
           <div class="cov-row"><span class="cc">United Kingdom</span><span class="cn">Whole country, cities or a radius</span></div>
-          <div class="cov-note">QuRes members are UK consumers. Target the whole UK, chosen cities, or a radius in miles around a city.</div>
+          <div class="cov-note">Our members are based in the UK today. Target the whole country, chosen cities, or a radius in miles around a city.</div>
         </div>
       </div>
     </section>
 
     <section class="foot" id="contact">
-      <span class="label">[ Ask UK consumers ]</span>
+      <span class="label">[ Ask real consumers ]</span>
       <h3 class="disp reveal">What do you<br>want to know?</h3>
       <a class="btn dark" href="#builder" id="footAsk">Build a question →</a>
     </section>
@@ -497,7 +501,7 @@
     bBack.style.visibility='hidden'; bHint.textContent='';
     bNext.disabled=false; bNext.textContent='Ask a question →';
     fade.innerHTML=`<div class="b-intro"><div class="ey"><span class="pulse"></span><span class="label">QuRes for Business</span></div>
-      <h2>What if you could ask everyday UK consumers your question and get first-hand answers?</h2></div>`;
+      <h2>What if you could ask everyday consumers your question and get first-hand answers?</h2></div>`;
   }
   function openBuilder(){
     if(state._open) return; state._open=true;
@@ -514,20 +518,10 @@
   document.getElementById('burger').onclick=()=>{ header.classList.toggle('open'); navBlur.classList.toggle('show',header.classList.contains('open')); };
   navBlur.onclick=()=>{ header.classList.remove('open'); navBlur.classList.remove('show'); };
   document.querySelectorAll('.nav-link,.nav-cta a').forEach(a=>a.addEventListener('click',()=>{ header.classList.remove('open'); navBlur.classList.remove('show'); }));
-  const MSGS=['For business','Ask UK consumers','First-hand answers','Research, on tap'];
+  const MSGS=['For business','Ask real consumers','First-hand answers','Research, on tap'];
   let mi=0; setInterval(()=>{ mi=(mi+1)%MSGS.length; const el=document.getElementById('navMsg'); el.style.opacity=0; setTimeout(()=>{ el.textContent=MSGS[mi]; el.style.opacity=1; },300); },3400);
-function kick(){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.14}); document.querySelectorAll('.reveal').forEach(el=>io.observe(el)); covMap(); }
-  function covMap(){
-    var el=document.getElementById('covMap'); if(!el) return;
-    var LAND=[[12,14,30,30],[13,28,24,36],[10,16,20,24],[25,34,33,50],[44,13,55,26],[46,27,58,48],[55,12,82,33],[60,30,74,38],[78,40,90,49]];
-    function inLand(x,y){ for(var i=0;i<LAND.length;i++){var b=LAND[i]; if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3])return true;} return false; }
-    var dots='';
-    for(var gx=4;gx<96;gx+=2.4) for(var gy=8;gy<54;gy+=2.4){ if(inLand(gx,gy)) dots+='<circle cx="'+gx+'" cy="'+gy+'" r="0.45" fill="rgba(0,0,0,0.28)"/>'; }
-    var PINS=[['UK',47,17]];
-    var pins='';
-    PINS.forEach(function(p){ pins+='<g><circle cx="'+p[1]+'" cy="'+p[2]+'" r="1.5" fill="#B06A35"/><circle cx="'+p[1]+'" cy="'+p[2]+'" r="3" fill="none" stroke="#B06A35" stroke-width="0.4" opacity="0.5"/></g>'; });
-    el.innerHTML='<svg viewBox="0 0 100 55" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%">'+dots+pins+'</svg>';
-  }
+function kick(){ const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.14}); document.querySelectorAll('.reveal').forEach(el=>io.observe(el)); }
+
 </script>
 <script>
   // Cal.com's official click-triggered booking popup keeps visitors on this page.
